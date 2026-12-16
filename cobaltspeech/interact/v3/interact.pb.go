@@ -2081,7 +2081,15 @@ type ASRResult struct {
 	// connection timeout.
 	TimedOut bool `protobuf:"varint,3,opt,name=timed_out,json=timedOut,proto3" json:"timed_out,omitempty"`
 	// Cubic recognition result.
-	CubicResult   *v5.RecognitionResult `protobuf:"bytes,4,opt,name=cubic_result,json=cubicResult,proto3" json:"cubic_result,omitempty"`
+	CubicResult *v5.RecognitionResult `protobuf:"bytes,4,opt,name=cubic_result,json=cubicResult,proto3" json:"cubic_result,omitempty"`
+	// Metadata associated with this ASR result, in JSON format. The contents
+	// are opaque to the API and may include system-specific information such as
+	// the session ID and the location of stored audio. If the metadata names a
+	// stored file, the file may still be incomplete when this result is
+	// received. It is complete once the stream has ended. The audio location is
+	// left out if no audio is stored. This field is output only: the server
+	// ignores it when an ASRResult is sent as input.
+	Metadata      string `protobuf:"bytes,5,opt,name=metadata,proto3" json:"metadata,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2142,6 +2150,13 @@ func (x *ASRResult) GetCubicResult() *v5.RecognitionResult {
 		return x.CubicResult
 	}
 	return nil
+}
+
+func (x *ASRResult) GetMetadata() string {
+	if x != nil {
+		return x.Metadata
+	}
+	return ""
 }
 
 // Information about a wakeword candidate: either the accepted wakeword or a
@@ -2704,14 +2719,15 @@ const file_cobaltspeech_interact_v3_interact_proto_rawDesc = "" +
 	"\n" +
 	"asr_result\x18\x02 \x01(\v2#.cobaltspeech.interact.v3.ASRResultH\x00R\tasrResult\x12S\n" +
 	"\x0fwakeword_result\x18\x03 \x01(\v2(.cobaltspeech.interact.v3.WakewordResultH\x00R\x0ewakewordResultB\x06\n" +
-	"\x04data\"\xa9\x01\n" +
+	"\x04data\"\xc5\x01\n" +
 	"\tASRResult\x12\x12\n" +
 	"\x04text\x18\x01 \x01(\tR\x04text\x12\x1e\n" +
 	"\n" +
 	"confidence\x18\x02 \x01(\x01R\n" +
 	"confidence\x12\x1b\n" +
 	"\ttimed_out\x18\x03 \x01(\bR\btimedOut\x12K\n" +
-	"\fcubic_result\x18\x04 \x01(\v2(.cobaltspeech.cubic.v5.RecognitionResultR\vcubicResult\"\xac\x01\n" +
+	"\fcubic_result\x18\x04 \x01(\v2(.cobaltspeech.cubic.v5.RecognitionResultR\vcubicResult\x12\x1a\n" +
+	"\bmetadata\x18\x05 \x01(\tR\bmetadata\"\xac\x01\n" +
 	"\x0eWakewordResult\x12!\n" +
 	"\ftimestamp_ms\x18\x01 \x01(\x04R\vtimestampMs\x12\x1e\n" +
 	"\n" +
