@@ -422,7 +422,8 @@ type CreateSessionRequest struct {
 	// Specifies a custom wakeword to use for this session. The
 	// wakeword must be enabled in the Cobalt Interact model for this
 	// to have any effect. It will override the default wakeword
-	// specified in the model.
+	// specified in the model. Multiple wakewords can be given,
+	// separated by commas (for example, "OK_DAVINCI,HEY_DAVINCI").
 	Wakeword string `protobuf:"bytes,2,opt,name=wakeword,proto3" json:"wakeword,omitempty"`
 	// This is an optional field to provide any metadata associated with the
 	// session. The server may record this metadata when processing the
@@ -2183,7 +2184,17 @@ type WakewordResult struct {
 	// are opaque to the API and may include system-specific information such as the
 	// location of stored audio. If the metadata names a stored file, the file
 	// may not exist yet when this result is received.
-	Metadata      string `protobuf:"bytes,4,opt,name=metadata,proto3" json:"metadata,omitempty"`
+	Metadata string `protobuf:"bytes,4,opt,name=metadata,proto3" json:"metadata,omitempty"`
+	// The wakeword that was identified (for example, "OK_DAVINCI" or
+	// "HEY_DAVINCI"), from the list of wakewords set in
+	// `CreateSessionRequest.wakeword`, or the default wakewords if that is empty.
+	// With a wakeword service available, this is the wakeword that triggered the
+	// result. With no wakeword service available, this is the first wakeword in
+	// the list that matches the start of the transcript. For a near miss, this is
+	// the wakeword the candidate matched. Empty if the server cannot tell which
+	// wakeword was detected. Use `is_accepted` to check whether the wakeword was
+	// accepted.
+	Wakeword      string `protobuf:"bytes,5,opt,name=wakeword,proto3" json:"wakeword,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2242,6 +2253,13 @@ func (x *WakewordResult) GetIsAccepted() bool {
 func (x *WakewordResult) GetMetadata() string {
 	if x != nil {
 		return x.Metadata
+	}
+	return ""
+}
+
+func (x *WakewordResult) GetWakeword() string {
+	if x != nil {
+		return x.Wakeword
 	}
 	return ""
 }
@@ -2693,7 +2711,7 @@ const file_cobaltspeech_interact_v3_interact_proto_rawDesc = "" +
 	"confidence\x18\x02 \x01(\x01R\n" +
 	"confidence\x12\x1b\n" +
 	"\ttimed_out\x18\x03 \x01(\bR\btimedOut\x12K\n" +
-	"\fcubic_result\x18\x04 \x01(\v2(.cobaltspeech.cubic.v5.RecognitionResultR\vcubicResult\"\x90\x01\n" +
+	"\fcubic_result\x18\x04 \x01(\v2(.cobaltspeech.cubic.v5.RecognitionResultR\vcubicResult\"\xac\x01\n" +
 	"\x0eWakewordResult\x12!\n" +
 	"\ftimestamp_ms\x18\x01 \x01(\x04R\vtimestampMs\x12\x1e\n" +
 	"\n" +
@@ -2701,7 +2719,8 @@ const file_cobaltspeech_interact_v3_interact_proto_rawDesc = "" +
 	"confidence\x12\x1f\n" +
 	"\vis_accepted\x18\x03 \x01(\bR\n" +
 	"isAccepted\x12\x1a\n" +
-	"\bmetadata\x18\x04 \x01(\tR\bmetadata\"y\n" +
+	"\bmetadata\x18\x04 \x01(\tR\bmetadata\x12\x1a\n" +
+	"\bwakeword\x18\x05 \x01(\tR\bwakeword\"y\n" +
 	"\x11TranscribeRequest\x12D\n" +
 	"\x06action\x18\x01 \x01(\v2*.cobaltspeech.interact.v3.TranscribeActionH\x00R\x06action\x12\x16\n" +
 	"\x05audio\x18\x02 \x01(\fH\x00R\x05audioB\x06\n" +
